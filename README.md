@@ -39,15 +39,15 @@ Arduino application for reading and displaying values from the **Bosch 026154401
    - shown on the OLED display;
    - output as PWM to drive traditional analog gauges;
    - logged to the SD card every 5 seconds (`log.txt`).
-4. If the temperature exceeds **125 °C**, the alarm triggers: the digital output is activated, a blinking message appears on the display, and the event is logged to the SD card.
-5. If the pressure drops below **1.5 bar**, the oil pressure warning light on the instrument cluster is simulated as on (via relay).
+4. If the temperature exceeds **125 °C**, the alarm triggers: the digital output is activated, a blinking message appears on the display, the event is logged to the SD card, and the oil pressure warning light relay blinks (opens/closes) every **1 second**, overriding its normal pressure-based behavior for as long as the alarm is active.
+5. Outside of an alarm, if the pressure drops below **1.5 bar**, the oil pressure warning light on the instrument cluster is simulated as on (via relay).
 
 ## SD card logging
 
 The `log.txt` file is automatically created on first boot with the header:
 
 ```
-Time(ms),Pressure(bar),Temperature(C)
+Tempo(ms),Pressione(bar),Temperatura(C)
 ```
 
 Each subsequent line records the timestamp, detected pressure, and temperature, as well as alarm activation/clearing events.
