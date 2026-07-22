@@ -33,6 +33,10 @@ unsigned long lastAlarmTime = 0;
 bool messageVisible = false;
 const float pressureThreshold = 1.5; // bar (turns on the warning light below 1.5 bar)
 
+bool relayBlinkState = false;
+unsigned long lastRelayBlinkTime = 0;
+const unsigned long relayBlinkInterval = 1000; // ms, blink rate of the oil warning light during alarm
+
 // Table of values (voltage in Volts, pressure in bar)
 const int nPoints = 16;
 float voltageTable[nPoints] = {0.16, 0.24, 0.31, 0.39, 0.65, 1.06, 1.73, 2.65, 3.16, 3.39, 3.63, 3.75, 4.06, 4.37, 4.69, 4.71};
@@ -160,10 +164,19 @@ void loop() {
   }
 
   // --- Handling of the oil pressure sensor simulation ---
-  if (pressureBar < pressureThreshold) {
-    digitalWrite(pinWarningLightRelay, LOW);  // Open circuit → light off
+  if (alarmState) {
+    // During the alarm, blink the oil warning light by opening/closing the relay every 1 second
+    if (millis() - lastRelayBlinkTime > relayBlinkInterval) {
+      relayBlinkState = !relayBlinkState;
+      lastRelayBlinkTime = millis();
+    }
+    digitalWrite(pinWarningLightRelay, relayBlinkState ? HIGH : LOW);
   } else {
-    digitalWrite(pinWarningLightRelay, HIGH); // Closed to ground →  light on
+    if (pressureBar < pressureThreshold) {
+      digitalWrite(pinWarningLightRelay, LOW);  // Open circuit → light off
+    } else {
+      digitalWrite(pinWarningLightRelay, HIGH); // Closed to ground →  light on
+    }
   }
 
   // --- Show on display ---
@@ -207,15 +220,6 @@ void loop() {
   display.display();
 
   delay(1000);
-}
-
-// Ohm → °C conversion (approximate)
-float approxTempFromOhm(float ohm) {
-  if (ohm >= 800) return 50;
-  if (ohm >= 400) return 70;
-  if (ohm >= 200) return 95;
-  if (ohm >= 100) return 120;
-  return 150;
 }
 
 // Maps pressure (0–7 bar) → PWM (0–255)
