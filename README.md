@@ -47,7 +47,7 @@ Arduino application for reading and displaying values from the **Bosch 026154401
 The `log.txt` file is automatically created on first boot with the header:
 
 ```
-Tempo(ms),Pressione(bar),Temperatura(C)
+Time(ms),Pressure(bar),Temperature(C)
 ```
 
 Each subsequent line records the timestamp, detected pressure, and temperature, as well as alarm activation/clearing events.
